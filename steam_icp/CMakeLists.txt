@@ -26,6 +26,7 @@ find_package(pcl_ros REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(tf2_eigen REQUIRED)
@@ -44,7 +45,7 @@ link_libraries(
 file(GLOB_RECURSE STEAM_ICP_SRCS src/*.cpp)
 add_executable(${PROJECT_NAME} ${STEAM_ICP_SRCS})
 ament_target_dependencies(${PROJECT_NAME}
-  rclcpp tf2 tf2_ros tf2_eigen nav_msgs
+  rclcpp tf2 tf2_ros tf2_eigen nav_msgs sensor_msgs std_msgs
   pcl_conversions pcl_ros OpenCV
 )
 

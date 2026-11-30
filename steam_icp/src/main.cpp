@@ -21,6 +21,7 @@ namespace fs = std::filesystem;
 #include "lgmath.hpp"
 
 #include "steam_icp/dataset.hpp"
+#include "steam_icp/datasets/bench.hpp"
 #include "steam_icp/odometry.hpp"
 #include "steam_icp/point.hpp"
 #include "steam_icp/utils/stopwatch.hpp"
@@ -1359,6 +1360,9 @@ int main(int argc, char **argv) {
         odometry_success = false;
         break;
       }
+
+      if (auto *bench = dynamic_cast<BenchSequence *>(seq.get()))
+        bench->publish(summary, dynamic_cast<SteamLioOdometry::Options &>(*options.odometry_options).T_sr);
 
       timer[2].second->start();
       if (options.visualization_options.odometry) {
