@@ -110,7 +110,7 @@ DataFrame BenchSequence::next() {
   }
 
   DataFrame frame;
-  frame.timestamp = tmax - t_ref_;
+  frame.timestamp = 0.5 * (tmin + tmax) - t_ref_;  // the odometry evaluates the scan's mid pose strictly inside it
   frame.pointcloud.reserve(scan.points.size());
   const double span = std::max(tmax - tmin, 1e-9);
   for (size_t i = 0; i < scan.points.size(); i++) {
