@@ -4,5 +4,5 @@
 	branch = master
 [submodule "steam"]
 	path = steam
-	url = https://github.com/utiasASRL/steam.git
-	branch = master
+	url = https://github.com/nicolaslauzon/steam.git
+	branch = lio-bench
