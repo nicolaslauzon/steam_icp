@@ -668,6 +668,17 @@ steam_icp::SLAMOptions loadOptions(const rclcpp::Node::SharedPtr &node) {
       LOG(WARNING) << "Parameter " << prefix + "ad_diag"
                    << " = " << steam_icp_options.ad_diag.transpose() << std::endl;
 
+      std::string prior = "WNOJ";
+      ROS2_PARAM_NO_LOG(node, prior, prefix, prior, std::string);
+      if (prior == "WNOJ")
+        steam_icp_options.prior = SteamLioOdometry::PRIOR::WNOJ;
+      else if (prior == "SINGER")
+        steam_icp_options.prior = SteamLioOdometry::PRIOR::SINGER;
+      else
+        throw std::invalid_argument{"prior must be WNOJ or SINGER, got " + prior};
+      LOG(WARNING) << "Parameter " << prefix + "prior"
+                   << " = " << prior << std::endl;
+
       std::vector<double> qg_diag;
       ROS2_PARAM_NO_LOG(node, qg_diag, prefix, qg_diag, std::vector<double>);
       if ((qg_diag.size() != 6) && (qg_diag.size() != 0))
