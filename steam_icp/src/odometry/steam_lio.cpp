@@ -101,6 +101,15 @@ Neighborhood compute_neighborhood_distribution(const ArrayVector3d &points) {
   return neighborhood;
 }
 
+// The GP motion prior of the options: white-noise-on-jerk (Tang et al., steam's const_acc interface) or Singer
+// (steam's singer interface, which derives from it: a decaying acceleration, rate ad_diag). Singer with
+// ad_diag -> 0 tends to white-noise-on-jerk.
+std::shared_ptr<steam::traj::const_acc::Interface> makePrior(const SteamLioOdometry::Options &options) {
+  if (options.prior == SteamLioOdometry::PRIOR::SINGER)
+    return steam::traj::singer::Interface::MakeShared(options.ad_diag, options.qc_diag);
+  return steam::traj::const_acc::Interface::MakeShared(options.qc_diag);
+}
+
 }  // namespace
 
 SteamLioOdometry::SteamLioOdometry(const Options &options) : Odometry(options), options_(options) {
@@ -120,7 +129,7 @@ SteamLioOdometry::~SteamLioOdometry() {
   trajectory_file.open(options_.debug_path + "/trajectory_" + std::to_string(utc) + ".txt", std::ios::out);
 
   LOG(INFO) << "Building full trajectory." << std::endl;
-  auto full_trajectory = steam::traj::const_acc::Interface::MakeShared(options_.qc_diag);
+  auto full_trajectory = makePrior(options_);
   for (auto &var : trajectory_vars_) {
     full_trajectory->add(var.time, var.T_rm, var.w_mr_inr, var.dw_mr_inr);
   }
@@ -150,7 +159,7 @@ SteamLioOdometry::~SteamLioOdometry() {
 Trajectory SteamLioOdometry::trajectory() {
   if (options_.use_final_state_value) {
     LOG(INFO) << "Building full trajectory." << std::endl;
-    auto full_trajectory = steam::traj::const_acc::Interface::MakeShared(options_.qc_diag);
+    auto full_trajectory = makePrior(options_);
     for (auto &var : trajectory_vars_) {
       full_trajectory->add(var.time, var.T_rm, var.w_mr_inr, var.dw_mr_inr);
     }
@@ -462,7 +471,7 @@ void SteamLioOdometry::updateMap(int index_frame, int update_frame) {
   // construct the trajectory for interpolation
   int num_states = 0;
   // const auto update_trajectory = const_acc::Interface::MakeShared(options_.qc_diag);
-  const auto update_trajectory = singer::Interface::MakeShared(options_.qc_diag, options_.ad_diag);
+  const auto update_trajectory = makePrior(options_);
   for (size_t i = (to_marginalize_ - 1); i < trajectory_vars_.size(); i++) {
     const auto &var = trajectory_vars_.at(i);
     update_trajectory->add(var.time, var.T_rm, var.w_mr_inr, var.dw_mr_inr);
@@ -592,7 +601,7 @@ bool SteamLioOdometry::icp(int index_frame, std::vector<Point3D> &keypoints,
   ///
   timer[4].second->start();
   // const auto steam_trajectory = const_acc::Interface::MakeShared(options_.qc_diag);
-  const auto steam_trajectory = singer::Interface::MakeShared(options_.ad_diag, options_.qc_diag);
+  const auto steam_trajectory = makePrior(options_);
   std::vector<StateVarBase::Ptr> steam_state_vars;
   std::vector<BaseCostTerm::ConstPtr> prior_cost_terms;
   std::vector<BaseCostTerm::ConstPtr> meas_cost_terms;

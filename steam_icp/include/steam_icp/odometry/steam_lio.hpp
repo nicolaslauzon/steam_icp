@@ -16,13 +16,16 @@ class SteamLioOdometry : public Odometry {
   using Matrix18d = Eigen::Matrix<double, 18, 18>;
 
   enum class STEAM_LOSS_FUNC { L2, DCS, CAUCHY, GM };
+  // WNOJ: white-noise-on-jerk (default); SINGER: Singer, which also reads ad_diag.
+  enum class PRIOR { WNOJ, SINGER };
 
   struct Options : public Odometry::Options {
     // sensor vehicle transformation
     Eigen::Matrix<double, 4, 4> T_sr = Eigen::Matrix<double, 4, 4>::Identity();
     // trajectory
     Eigen::Matrix<double, 6, 1> qc_diag = Eigen::Matrix<double, 6, 1>::Ones();
-    Eigen::Matrix<double, 6, 1> ad_diag = Eigen::Matrix<double, 6, 1>::Ones();
+    Eigen::Matrix<double, 6, 1> ad_diag = Eigen::Matrix<double, 6, 1>::Ones();  // Singer only
+    PRIOR prior = PRIOR::WNOJ;
     int num_extra_states = 0;
     // p2p
     double power_planarity = 2.0;
