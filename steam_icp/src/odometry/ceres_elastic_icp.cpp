@@ -284,7 +284,7 @@ class ICPOptimizationBuilder {
   void AddParameterBlocks(Eigen::Quaterniond &begin_quat, Eigen::Quaterniond &end_quat, Eigen::Vector3d &begin_t,
                           Eigen::Vector3d &end_t) {
     if (parameter_block_set_) throw std::runtime_error{"The parameter block was already set"};
-    auto *parameterization = new ceres::EigenQuaternionParameterization();
+    auto *parameterization = new ceres::EigenQuaternionManifold();  // Ceres >= 2.2
     begin_t_ = &begin_t.x();
     end_t_ = &end_t.x();
     begin_quat_ = &begin_quat.x();

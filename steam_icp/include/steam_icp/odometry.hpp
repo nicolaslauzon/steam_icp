@@ -1,5 +1,7 @@
 #pragma once
 
+#include <set>
+
 #include "steam/problem/cost_term/imu_super_cost_term.hpp"
 #include "steam_icp/dataframe.hpp"
 #include "steam_icp/map.hpp"
